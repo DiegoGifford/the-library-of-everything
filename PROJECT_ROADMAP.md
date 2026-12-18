@@ -4,10 +4,10 @@ This roadmap takes the current prototype to a browser-based literary discovery t
 
 ## Current baseline
 
-- Streamlit catalog prototype with sample records and basic filters; target UI is static HTML/CSS/JavaScript on GitHub Pages.
-- Small Gutenberg metadata collector; it does not fetch full text.
-- Five hand-curated sample entries; the app chart is chronological, not semantic.
-- No verified corpus, embeddings, model evaluations, automated checks, API, or deployment yet.
+- Static GitHub Pages catalog and a local Streamlit prototype. The user confirmed the initial Pages site loaded. The current working tree was verified using local previews.
+- The five sample entries have independent evidence for first publication. The app chart uses those dates. Edition selection and rights review remain open.
+- Gutenberg collection and replay handle metadata. A separate local pipeline can clean, count, segment, and search authorized text files.
+- Automated Python and Node checks are available locally and configured in GitHub Actions. A reviewed literary text corpus, evaluated retrieval, semantic embeddings, and an API remain future work.
 
 ## Progress log
 
@@ -16,11 +16,27 @@ This roadmap takes the current prototype to a browser-based literary discovery t
 - Offline corpus audit now reports record counts, uniqueness, field completeness, unknown publication dates, rights review counts, and optional row-level issue JSON. Sample audit: 5 records, 5 unique IDs, no blank required fields or flagged rights notes.
 - Audit handles malformed schemas by reporting missing columns and row-level issues rather than crashing; a malformed one-row CSV produced 10 review findings. The sample audit produced zero issues.
 - The collector retains the original API object as JSON. Its normalization and provenance are covered by a mocked API test.
-- Raw collector metadata round-trips through CSV safely, including commas and nested JSON. Current automated suite: 8 passing tests; compilation checks pass.
-- Live Gutenberg metadata check was attempted and blocked by DNS/network resolution (`nodename nor servname provided`). No live output was written or reviewed.
+- Raw collector metadata round-trips through CSV, including commas and nested JSON.
+- An earlier collector attempt in this environment hit a DNS error. The user subsequently ran a successful five-record collection. This session reviewed and replayed the saved local CSV. A fresh live collector run and independent source review remain open.
 - **Offline Phase 1 app/setup milestone:** catalog validation accepts schema-correct empty catalogs; the app shows an empty-catalog prompt, retains undated records in the table/profile, and explains when the date chart is unavailable. README now documents these states and the local setup/check commands.
 - Verified `pytest -q` (12 passed), Python compile checks, and the README audit command (5 records, 0 findings). Streamlit `AppTest` executed `app.py` with zero app exceptions. Starting the network server itself was blocked by sandbox socket permissions (`PermissionError`), so a browser/port launch was not verified.
-- **Still open for Phase 1:** validate actual source records and rights notes through an accessible source; independently verify the curated sample’s metadata/rights; create Git history/project license/contribution notes and verify clean install/launch. This folder has no Git repository, and the live metadata check is blocked by DNS.
+- **GitHub Pages discovery slice:** browser catalog supports title/author/subject search and year filtering; works are keyboard-activatable and open an accessible profile with metadata, rights note, and source link. Plan documents static Pages delivery. `node --check web/app.js` and Python tests pass; user reports the deployed page loads. Semantic recommendations and calculated map remain pending real model outputs.
+- **Next browser milestone:** added a dedicated subject filter; book profiles now show author birth year, source label, rights note, and a protocol-checked source link. Verified with `node --check web/app.js` and `pytest -q` (12 passed). These edits are local and still need a browser review and push to appear on Pages.
+- Added labels and a caption/header scopes to the browser search controls and catalog table. Rechecked JS syntax, all 12 Python tests, and `git diff --check`; all passed.
+- Added a dependency-free Node interaction test for static catalog loading, subject filtering, profile selection, and empty search results; documented its command. Test and deployment to Pages remain separate: current edits are not pushed.
+- Extended the browser test to cover keyboard profile selection, unknown publication dates, and year filtering; checks pass (`node --check`, Node test, 12 Python tests, `git diff --check`). Browser exercise still needs manual review, and the local changes are unpushed.
+- Browser catalog now validates required CSV columns and row widths before rendering and reports a refresh/report action when loading or validation fails. Added malformed-schema interaction coverage. Verified two Node browser tests, 12 Python tests, JavaScript syntax, and diff whitespace.
+- Corrected stale setup status: repository is initialized on `main`, has an `origin` remote, and the user reported initial push and GitHub Pages success. Current local changes remain uncommitted.
+- Added `CONTRIBUTING.md` with code/data contribution checks and a structured bug report template; the template YAML parsed successfully.
+- Added GitHub Actions checks for Python tests/audit/compilation and browser JS syntax/interaction tests. Local equivalents pass: 12 Python tests, 2 Node tests, syntax and compile checks, and sample audit (5 records, 0 findings). Workflow has not yet run on GitHub.
+- Updated all five sample rights labels to `Unverified; jurisdiction and edition review required`; audit now correctly reports five review findings instead of implying clearance. Added a mocked two-page collector test for pagination, language filtering, and result limits. README commands now match CI's compile, Node, pytest, and audit checks, and explain the expected rights findings. Verified 13 Python tests, 2 Node tests, compile/syntax, audit (5 rights findings), and `git diff --check`.
+- **Offline Phase 1 verified.** Installed the README dependencies in a fresh Python 3.13 environment, captured their versions, and reproduced the install in a second environment. `python -m pip check` found no broken requirements. Matching README and CI commands ran against a clean source copy without ignored data. Local checks passed with 23 Python tests, 2 Node interaction tests, Python compilation, and JavaScript syntax validation.
+- **Local launch verified.** Both documented preview paths ran on loopback. The static browser check loaded the five sample books and exercised text search, subject and year filters, and keyboard profile selection. The Streamlit browser rendered the sample and book details. Streamlit AppTest covers empty, undated, and mixed catalogs, including the single known year and filtering down to an undated record.
+- **Phase 2 groundwork verified.** The app and audit share CSV schema and value validation. The audit separates blocking errors from rights and duplicate review findings and reports publication years without source links. The sample audit found five such dates and five rights notes requiring review, with zero validation errors and zero duplicate candidates. The saved metadata snapshot had five blank years and five rights notes requiring review. Two offline replays produced identical CSVs and identical source manifests. The manifest includes the input hash, stable IDs, source links, recorded dates, rights notes, and metadata-only text status.
+- **First-publication evidence added.** All five dates are linked to independent sources. The profiles show the year evidence and note relevant distinctions from the linked Gutenberg record. The local browser check confirmed both destinations and the additional-work note for Walden. The sample audit reports zero validation errors, zero missing year links, and five unresolved rights notes.
+- **Live metadata check attempted.** A 40-record Gutendex run timed out while reading the response before writing a snapshot. The saved five-record snapshot remains available for offline replay.
+- **Phase 3 local processing verified.** The pipeline checks input hashes, cleans UTF-8 text conservatively, and records raw and clean hashes and stable passage IDs with offsets. Tests from original fixture text verified byte-identical rebuilds, overlapping offsets, and rejection of incomplete or changed inputs. Corpus acquisition, edition-specific review, and chapter indexing remain future work.
+- **Phase 4 lexical baseline verified.** Local passage search uses TF-IDF cosine similarity. Fixture tests checked ranking, exact offsets, result limits, and queries with no matching terms. No literary retrieval scores have been measured. Local checks passed with 31 Python tests, 2 Node tests, Python compilation, and JavaScript syntax checks.
 
 ## Phases and completion gates
 
@@ -90,7 +106,8 @@ For each phase: inspect the code and data it touches, implement the smallest com
 
 ## Immediate next work
 
-1. Retry a small live metadata collection when network access is available and review raw records, pagination, and rights notes.
-2. Establish verified publication-year sourcing and review the sample records against source pages.
-3. Add license/contribution docs and verify clean environment setup and app launch.
-4. Add duplicate/missingness review outputs before scaling toward the 500-work target.
+1. Choose a project license. The contributor guide and pinned local setup are ready.
+2. Run the configured checks on GitHub when the working changes are approved for publication.
+3. Select exact editions for a first text pilot and document permission for the intended use. Resolve the bundled Walden ebook and choose which Frankenstein edition to analyze before building the local corpus.
+4. With Gutendex access, collect and preserve a fresh metadata snapshot, then audit and review it before increasing the corpus size. See the replay and manifest commands in the [README](README.md#rebuild-and-audit-a-saved-metadata-snapshot).
+5. Use the reviewed pilot corpus to check cleaning and passage coverage and write a small set of queries with passage relevance judgments. Measure the lexical baseline before testing semantic retrieval.

@@ -1,0 +1,28 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements.txt -c requirements-checks.txt pytest
+      - run: python -m pytest -q
+      - run: python -m py_compile app.py catalog.py pipelines/collect_gutenberg.py pipelines/audit_catalog.py pipelines/process_texts.py pipelines/search_texts.py
+      - run: python pipelines/audit_catalog.py data/sample/books.csv
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --check web/app.js
+      - run: node --test tests/web_app.test.js

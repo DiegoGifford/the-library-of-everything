@@ -3,15 +3,14 @@ from pathlib import Path
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from catalog import validate_catalog
+from catalog import parse_catalog_csv, validate_catalog
 
 
 CATALOG = Path(__file__).parent / "data" / "sample" / "books.csv"
 
 
-@st.cache_data
 def load_catalog():
-    return validate_catalog(pd.read_csv(CATALOG))
+    return validate_catalog(parse_catalog_csv(CATALOG.read_text(encoding="utf-8")))
 
 
 st.set_page_config(page_title="The Library of Everything", page_icon="📚", layout="wide")
@@ -22,15 +21,19 @@ st.info("This starter atlas uses a small, curated sample. Positions and theme li
 books = load_catalog()
 if books.empty:
     st.warning("The catalog is empty. Add validated book records to data/sample/books.csv to explore the atlas.")
-themes = sorted({theme.strip() for values in books["subjects"].dropna() for theme in values.split(";")})
+subjects = books["subjects"].map(lambda value: [part.strip() for part in value.split(";") if part.strip()])
+themes = sorted({theme for values in subjects for theme in values})
 with st.sidebar:
     selected_themes = st.multiselect("Themes", themes)
-years = books["publication_year"].dropna().astype(int)
-year_range = st.slider("Publication year", int(years.min()), int(years.max()), (int(years.min()), int(years.max()))) if not years.empty else None
+    years = books["publication_year"].dropna().astype(int)
+    year_range = None
+    if years.nunique() > 1:
+        first, last = int(years.min()), int(years.max())
+        year_range = st.slider("Publication year", first, last, (first, last))
 
 visible = books if year_range is None else books[books["publication_year"].between(*year_range) | books["publication_year"].isna()]
 if selected_themes:
-    visible = visible[visible["subjects"].fillna("").apply(lambda value: any(t in value.split(";") for t in selected_themes))]
+    visible = visible.loc[subjects.loc[visible.index].map(lambda values: any(t in values for t in selected_themes))]
 
 left, right = st.columns([2, 1])
 with left:
@@ -51,11 +54,24 @@ with right:
     if visible.empty:
         st.write("No works match these filters.")
     else:
-        selected = st.selectbox("Choose a work", visible["title"].tolist())
-        book = visible.loc[visible["title"] == selected].iloc[0]
+        by_id = visible.set_index("id")
+        duplicate_titles = set(visible.loc[visible["title"].duplicated(keep=False), "title"])
+
+        def work_label(identifier):
+            item = by_id.loc[identifier]
+            if item["title"] in duplicate_titles:
+                return f"{item['title']} · {item['authors']} ({identifier})"
+            return item["title"]
+
+        selected = st.selectbox("Choose a work", by_id.index.tolist(), format_func=work_label)
+        book = by_id.loc[selected]
         st.markdown(f"### {book['title']}")
-        year = str(int(book["publication_year"])) if pd.notna(book["publication_year"]) else "Publication year unknown"
+        year = f"First published {int(book['publication_year'])}" if pd.notna(book["publication_year"]) else "Publication year unknown"
         st.write(f"**{book['authors']}** · {year}")
+        if pd.notna(book["publication_year"]) and book.get("publication_year_source_url"):
+            st.link_button("First publication evidence", book["publication_year_source_url"])
         st.write("Subjects: " + str(book["subjects"]).replace(";", ","))
         st.write(f"Rights: {book['rights_status']}")
+        if book.get("source_note"):
+            st.caption(book["source_note"])
         st.link_button(f"View at {book['source_name']}", book["source_url"])

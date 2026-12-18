@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a problem in the website or data pipeline
+body:
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+      description: Include the page or command and the observed result.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      placeholder: 1. Open … 2. Select …
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Related book or data source
+      description: Include a public source URL if relevant. Do not attach copyrighted full text.

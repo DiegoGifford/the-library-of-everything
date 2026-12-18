@@ -1,9 +1,10 @@
 import json
 import csv
-from pathlib import Path
 from unittest.mock import patch
 
-from pipelines.collect_gutenberg import collect
+import pytest
+
+from pipelines.collect_gutenberg import FIELDS, collect, normalize_book, replay_snapshot
 
 
 def test_collect_normalizes_metadata_and_preserves_provenance():
@@ -47,7 +48,6 @@ def test_raw_metadata_survives_csv_round_trip(tmp_path):
     with patch("pipelines.collect_gutenberg.urlopen", return_value=Response()):
         row = collect(1)[0]
     output = tmp_path / "catalog.csv"
-    from pipelines.collect_gutenberg import FIELDS
     with output.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=FIELDS)
         writer.writeheader()
@@ -55,3 +55,53 @@ def test_raw_metadata_survives_csv_round_trip(tmp_path):
     with output.open(newline="", encoding="utf-8") as stream:
         loaded = next(csv.DictReader(stream))
     assert json.loads(loaded["raw_metadata"]) == payload
+
+
+def test_collect_follows_pages_skips_non_english_and_respects_limit():
+    pages = [
+        {"results": [
+            {"id": 1, "title": "French", "languages": ["fr"], "authors": [], "subjects": []},
+            {"id": 2, "title": "First English", "languages": ["en"], "authors": [], "subjects": []},
+        ], "next": "https://gutendex.com/books/?page=2"},
+        {"results": [
+            {"id": 3, "title": "Second English", "languages": ["en"], "authors": [], "subjects": []},
+            {"id": 4, "title": "Third English", "languages": ["en"], "authors": [], "subjects": []},
+        ], "next": None},
+    ]
+
+    class Response:
+        def __init__(self, payload): self.payload = payload
+        def __enter__(self): return self
+        def __exit__(self, *_): pass
+        def read(self): return json.dumps(self.payload).encode()
+
+    with patch("pipelines.collect_gutenberg.urlopen", side_effect=[Response(page) for page in pages]) as request, patch("pipelines.collect_gutenberg.time.sleep"):
+        rows = collect(2)
+    assert [row["id"] for row in rows] == ["pg-2", "pg-3"]
+    assert request.call_count == 2
+    assert request.call_args_list[1].args[0].full_url == pages[0]["next"]
+
+
+def test_replay_preserves_source_values_without_a_network_request(tmp_path):
+    book = {"id": 42, "title": "À Book", "languages": ["en"], "copyright": False}
+    expected = normalize_book(book, "2025-01-01")
+    snapshot = tmp_path / "source.csv"
+    with snapshot.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerow(dict(expected, publication_year="1800", rights_status="Verify before reuse"))
+    with patch("pipelines.collect_gutenberg.urlopen", side_effect=AssertionError("unexpected request")):
+        assert replay_snapshot(snapshot) == [expected]
+    assert expected["rights_status"].startswith("Unverified")
+    assert expected["publication_year"] == ""
+    assert json.loads(expected["raw_metadata"]) == book
+
+
+def test_replay_rejects_a_mismatched_source_id(tmp_path):
+    snapshot = tmp_path / "source.csv"
+    with snapshot.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["id", "raw_metadata", "retrieved_at"])
+        writer.writerow(["pg-99", json.dumps({"id": 42, "title": "Book", "languages": ["en"]}), "2025-01-01"])
+    with pytest.raises(ValueError, match="source ID"):
+        replay_snapshot(snapshot)

@@ -12,9 +12,20 @@
 <body>
   <h1>The Library of Everything</h1>
   <p>Explore hidden connections between books, ideas, and humanity.</p>
-  <div class="bar"><input id="query" type="search" placeholder="Search title, author, or subject"><select id="year"><option value="">All publication years</option></select></div>
+  <div class="bar"><label>Search <input id="query" type="search" placeholder="Title, author, or subject"></label><label>Publication year <select id="year"><option value="">Any year</option></select></label><label>Subject <select id="subject"><option value="">Any subject</option></select></label></div>
   <p id="status" role="status">Loading catalog…</p>
-  <table><thead><tr><th>Title</th><th>Author</th><th>Year</th><th>Subjects</th></tr></thead><tbody id="books"></tbody></table>
+  <table><caption>Searchable sample book catalog. Select a row to view its profile.</caption><thead><tr><th scope="col">Title</th><th scope="col">Author</th><th scope="col">Year</th><th scope="col">Subjects</th></tr></thead><tbody id="books"></tbody></table>
+  <section id="profile" aria-live="polite" hidden>
+    <h2 id="profile-title"></h2>
+    <p id="profile-meta"></p>
+    <a id="profile-year-source" target="_blank" rel="noopener noreferrer" hidden>First publication evidence</a>
+    <p id="profile-subjects"></p>
+    <p id="profile-author-dates"></p>
+    <p>Rights: <span id="profile-rights"></span></p>
+    <p>Source: <span id="profile-source-name"></span></p>
+    <p id="profile-source-note" hidden></p>
+    <a id="profile-source" target="_blank" rel="noopener noreferrer">Open source record</a>
+  </section>
   <script src="web/app.js" defer></script>
 </body>
 </html>
