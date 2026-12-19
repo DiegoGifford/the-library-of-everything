@@ -4,8 +4,10 @@ import argparse
 import csv
 from datetime import date
 import json
+from os import link
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.request import Request, urlopen
 
 
@@ -83,25 +85,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, help="maximum records (default: 100 live, all during replay)")
     parser.add_argument("--from-snapshot", type=Path, help="rebuild from collector CSV without connecting to Gutendex")
-    parser.add_argument("--output", type=Path)
+    parser.add_argument("--output", type=Path, required=True, help="path to a new CSV file")
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
-    if args.from_snapshot and (args.output is None or args.output.resolve() == args.from_snapshot.resolve()):
+    if args.from_snapshot and args.output.resolve() == args.from_snapshot.resolve():
         parser.error("snapshot replay requires a separate --output file")
-    output = args.output or Path("data/processed/gutenberg_metadata.csv")
+    output = args.output
+    if output.exists() or output.is_symlink():
+        parser.error(f"output already exists: {output}")
     try:
         if args.from_snapshot:
             rows = replay_snapshot(args.from_snapshot, args.limit)
         else:
             rows = collect(args.limit or 100)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=output.parent) as staging:
+            staged = Path(staging) / "catalog.csv"
+            with staged.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(stream, fieldnames=FIELDS)
+                writer.writeheader()
+                writer.writerows(rows)
+            link(staged, output)
     except (OSError, ValueError, csv.Error, TypeError, KeyError) as exc:
         raise SystemExit(f"Metadata collection failed: {exc}") from exc
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=FIELDS)
-        writer.writeheader()
-        writer.writerows(rows)
     print(f"Wrote {len(rows)} metadata records to {output}")
 
 

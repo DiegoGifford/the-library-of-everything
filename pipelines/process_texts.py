@@ -31,10 +31,12 @@ def clean_text(raw, text_format):
     return text
 
 
-def passage_spans(text, words):
-    step = PASSAGE_WORDS - OVERLAP_WORDS
+def passage_spans(text, words, *, passage_words=PASSAGE_WORDS):
+    if type(passage_words) is not int or passage_words <= OVERLAP_WORDS:
+        raise ValueError(f"passage length must be an integer greater than the {OVERLAP_WORDS}-word overlap")
+    step = passage_words - OVERLAP_WORDS
     for first in range(0, len(words), step):
-        last = min(first + PASSAGE_WORDS, len(words))
+        last = min(first + passage_words, len(words))
         # Include the punctuation and whitespace leading up to the next word.
         start = words[first].start() if first else 0
         end = words[last].start() if last < len(words) else len(text)
@@ -43,7 +45,7 @@ def passage_spans(text, words):
             break
 
 
-def build_corpus(manifest_path):
+def build_corpus(manifest_path, *, passage_words=PASSAGE_WORDS):
     manifest_data = manifest_path.read_bytes()
     manifest = json.loads(manifest_data)
     records = manifest.get("records") if isinstance(manifest, dict) else None
@@ -87,13 +89,13 @@ def build_corpus(manifest_path):
             "vocabulary_size": len({word[0].casefold() for word in words}),
             "passages": [
                 {"id": f"{identifier}:{clean_digest}:{start}:{end}", "start": start, "end": end}
-                for start, end in passage_spans(text, words)
+                for start, end in passage_spans(text, words, passage_words=passage_words)
             ],
         })
     return {
         "schema_version": 1,
         "input_manifest_sha256": sha256(manifest_data).hexdigest(),
-        "passage_words": PASSAGE_WORDS,
+        "passage_words": passage_words,
         "overlap_words": OVERLAP_WORDS,
         "documents": documents,
     }
@@ -103,9 +105,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--passage-words", type=int, default=PASSAGE_WORDS,
+                        help=f"maximum words per passage (default: {PASSAGE_WORDS})")
     args = parser.parse_args()
     try:
-        corpus = build_corpus(args.manifest)
+        corpus = build_corpus(args.manifest, passage_words=args.passage_words)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open("x", encoding="utf-8") as stream:
             json.dump(corpus, stream, indent=2, ensure_ascii=False)

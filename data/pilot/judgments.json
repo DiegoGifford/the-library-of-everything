@@ -1,0 +1,49 @@
+{
+  "description": "Six diagnostic queries for three manually located scenes. Judgments mark selected positive anchors. Other passages have not been exhaustively judged.",
+  "queries": [
+    {
+      "id": "alice-literal",
+      "query": "rabbit waistcoat-pocket watch",
+      "judgments": {
+        "pg-11:4e04ea77acf3b0215cae2089c977bc07526fc834597a1d463598d895354ba41d:992:2053": 3
+      }
+    },
+    {
+      "id": "alice-paraphrase",
+      "query": "white rabbit checks the time",
+      "judgments": {
+        "pg-11:4e04ea77acf3b0215cae2089c977bc07526fc834597a1d463598d895354ba41d:992:2053": 3
+      }
+    },
+    {
+      "id": "darcy-literal",
+      "query": "ardently admire and love",
+      "judgments": {
+        "pg-1342:cb7c0d9af2041d31e655fafe79becb0877c3fc775690c7a558eb8707035e5138:368015:369166": 3
+      }
+    },
+    {
+      "id": "darcy-paraphrase",
+      "query": "Darcy declares his love and Elizabeth turns him down",
+      "judgments": {
+        "pg-1342:cb7c0d9af2041d31e655fafe79becb0877c3fc775690c7a558eb8707035e5138:368015:369166": 3,
+        "pg-1342:cb7c0d9af2041d31e655fafe79becb0877c3fc775690c7a558eb8707035e5138:369844:370989": 3
+      }
+    },
+    {
+      "id": "frankenstein-literal",
+      "query": "dreary night of November",
+      "judgments": {
+        "pg-41445:2e8c6d6a1da732928efcfdeb249b59f43afd4f850a5c27bb1cbe696eefc7623c:75668:76783": 3
+      }
+    },
+    {
+      "id": "frankenstein-paraphrase",
+      "query": "creature comes to life",
+      "judgments": {
+        "pg-41445:2e8c6d6a1da732928efcfdeb249b59f43afd4f850a5c27bb1cbe696eefc7623c:75668:76783": 3,
+        "pg-41445:2e8c6d6a1da732928efcfdeb249b59f43afd4f850a5c27bb1cbe696eefc7623c:76562:77703": 2
+      }
+    }
+  ]
+}

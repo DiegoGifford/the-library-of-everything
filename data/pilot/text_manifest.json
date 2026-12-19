@@ -1,0 +1,37 @@
+{
+  "records": [
+    {
+      "id": "pg-11",
+      "title": "Alice's Adventures in Wonderland",
+      "path": "pg11.txt",
+      "format": "gutenberg",
+      "source": "https://www.gutenberg.org/ebooks/11",
+      "rights_basis": "Project Gutenberg catalog marks ebook 11 public domain in the USA. This pilot is scoped to local analysis.",
+      "raw_sha256": "01b38ea4c710a84bc18d0bd41271a5a1a92b94e97b2812f4dece97d4a694725e",
+      "download_url": "https://gutenberg.pglaf.org/cache/epub/11/pg11.txt",
+      "retrieved_at": "2026-12-18"
+    },
+    {
+      "id": "pg-1342",
+      "title": "Pride and Prejudice",
+      "path": "pg1342.txt",
+      "format": "gutenberg",
+      "source": "https://www.gutenberg.org/ebooks/1342",
+      "rights_basis": "Project Gutenberg catalog marks ebook 1342 public domain in the USA. This pilot is scoped to local analysis.",
+      "raw_sha256": "3f6bb9d6f78e0293b56acd4714dd68cb7d6d1d293402031ce9d5a216bcaf9d75",
+      "download_url": "https://gutenberg.pglaf.org/cache/epub/1342/pg1342.txt",
+      "retrieved_at": "2026-12-18"
+    },
+    {
+      "id": "pg-41445",
+      "title": "Frankenstein (1818 edition)",
+      "path": "pg41445.txt",
+      "format": "gutenberg",
+      "source": "https://www.gutenberg.org/ebooks/41445",
+      "rights_basis": "Project Gutenberg catalog marks ebook 41445 public domain in the USA. This pilot is scoped to local analysis.",
+      "raw_sha256": "85a886149fa00299886418735122ffe3948bd9c1a14d9c501047787b5067db88",
+      "download_url": "https://gutenberg.pglaf.org/cache/epub/41445/pg41445.txt",
+      "retrieved_at": "2026-12-18"
+    }
+  ]
+}

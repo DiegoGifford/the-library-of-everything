@@ -1,0 +1,53 @@
+{
+  "queries": [
+    {
+      "id": "alice-literal",
+      "query": "rabbit waistcoat-pocket watch",
+      "judgments": {},
+      "reference_spans": [
+        {"edition_id": "pg-11", "clean_sha256": "4e04ea77acf3b0215cae2089c977bc07526fc834597a1d463598d895354ba41d", "start": 1559, "end": 1599}
+      ]
+    },
+    {
+      "id": "alice-paraphrase",
+      "query": "white rabbit checks the time",
+      "judgments": {},
+      "reference_spans": [
+        {"edition_id": "pg-11", "clean_sha256": "4e04ea77acf3b0215cae2089c977bc07526fc834597a1d463598d895354ba41d", "start": 1559, "end": 1599}
+      ]
+    },
+    {
+      "id": "darcy-literal",
+      "query": "ardently admire and love",
+      "judgments": {},
+      "reference_spans": [
+        {"edition_id": "pg-1342", "clean_sha256": "cb7c0d9af2041d31e655fafe79becb0877c3fc775690c7a558eb8707035e5138", "start": 368870, "end": 368900}
+      ]
+    },
+    {
+      "id": "darcy-paraphrase",
+      "query": "Darcy declares his love and Elizabeth turns him down",
+      "judgments": {},
+      "reference_spans": [
+        {"edition_id": "pg-1342", "clean_sha256": "cb7c0d9af2041d31e655fafe79becb0877c3fc775690c7a558eb8707035e5138", "start": 368870, "end": 368900},
+        {"edition_id": "pg-1342", "clean_sha256": "cb7c0d9af2041d31e655fafe79becb0877c3fc775690c7a558eb8707035e5138", "start": 370743, "end": 370781}
+      ]
+    },
+    {
+      "id": "frankenstein-literal",
+      "query": "dreary night of November",
+      "judgments": {},
+      "reference_spans": [
+        {"edition_id": "pg-41445", "clean_sha256": "2e8c6d6a1da732928efcfdeb249b59f43afd4f850a5c27bb1cbe696eefc7623c", "start": 76314, "end": 76338}
+      ]
+    },
+    {
+      "id": "frankenstein-paraphrase",
+      "query": "creature comes to life",
+      "judgments": {},
+      "reference_spans": [
+        {"edition_id": "pg-41445", "clean_sha256": "2e8c6d6a1da732928efcfdeb249b59f43afd4f850a5c27bb1cbe696eefc7623c", "start": 76734, "end": 76778}
+      ]
+    }
+  ]
+}

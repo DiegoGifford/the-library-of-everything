@@ -1,9 +1,13 @@
+import json
+from os import getenv
 from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
 import streamlit as st
+from atlas_view import show_local_atlas
 from catalog import parse_catalog_csv, validate_catalog
+from pipelines.search_texts import build_search_index, rank_search_index
 
 
 CATALOG = Path(__file__).parent / "data" / "sample" / "books.csv"
@@ -13,10 +17,46 @@ def load_catalog():
     return validate_catalog(parse_catalog_csv(CATALOG.read_text(encoding="utf-8")))
 
 
+@st.cache_resource(max_entries=2)
+def load_local_search(corpus_bytes):
+    corpus = json.loads(corpus_bytes)
+    if not isinstance(corpus, dict):
+        raise ValueError("expected a processed corpus object")
+    return build_search_index(corpus), {doc["id"]: doc for doc in corpus["documents"]}
+
+
+def show_local_search(corpus_path):
+    st.subheader("Search local passages")
+    st.caption("Results use word overlap and TF-IDF ranking. Search the text corpus configured for this app.")
+    with st.form("passage_search"):
+        query = st.text_input("Words or phrase")
+        submitted = st.form_submit_button("Find passages")
+    if not submitted:
+        return
+    if not query.strip():
+        st.info("Enter a word or phrase to start searching.")
+        return
+    try:
+        index, documents = load_local_search(Path(corpus_path).read_bytes())
+        results = rank_search_index(index, query, 5)
+    except (KeyError, OSError, TypeError, ValueError) as exc:
+        st.error(f"Could not search the local corpus: {exc}")
+        return
+    if not results:
+        st.info("No passages contain the search terms.")
+        return
+    for rank, result in enumerate(results, start=1):
+        document = documents[result["document_id"]]
+        start, end = result["start"], result["end"]
+        with st.expander(f"{rank}. {result['title']}", expanded=rank == 1):
+            st.caption(f"{result['document_id']} · Characters {start}–{end} · Matched words: {', '.join(result['matched_terms'])}")
+            st.text(document["text"][start:end])
+
+
 st.set_page_config(page_title="The Library of Everything", page_icon="📚", layout="wide")
 st.title("The Library of Everything")
 st.caption("Explore connections between books, ideas, and humanity.")
-st.info("This starter atlas uses a small, curated sample. Positions and theme links are not model-generated yet.")
+st.info("The sample catalog charts publication years. A local atlas can be loaded separately.")
 
 books = load_catalog()
 if books.empty:
@@ -75,3 +115,9 @@ with right:
         if book.get("source_note"):
             st.caption(book["source_note"])
         st.link_button(f"View at {book['source_name']}", book["source_url"])
+
+if atlas_path := getenv("LOE_ATLAS"):
+    show_local_atlas(atlas_path)
+
+if corpus_path := getenv("LOE_TEXT_CORPUS"):
+    show_local_search(corpus_path)

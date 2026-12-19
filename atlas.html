@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Literary Atlas · The Library of Everything</title>
+  <meta name="description" content="Explore editions and their neighbors by textual similarity.">
+  <link rel="stylesheet" href="web/styles.css?v=3">
+</head>
+<body>
+  <a class="skip-link" href="#atlas-main">Skip to the atlas</a>
+  <header class="site-header">
+    <div class="wrap masthead">
+      <a href="./" class="wordmark"><span class="book-mark" aria-hidden="true"></span>The Library of Everything</a>
+      <nav aria-label="Main navigation"><a href="./#catalog">Catalog</a><a href="atlas.html" aria-current="page">Atlas</a></nav>
+    </div>
+  </header>
+  <main class="wrap collection" id="atlas-main" tabindex="-1" data-atlas-url="">
+    <div class="atlas-intro">
+      <h1>Literary atlas</h1>
+      <p>Explore nearby editions on a two-dimensional map, then follow the strongest matches from the full text model.</p>
+      <p>The atlas shows edition metadata and similarity scores from local text analysis. Each profile links to its source record when available.</p>
+      <label for="atlas-file">Open a local atlas JSON file</label>
+      <input id="atlas-file" type="file" accept=".json,application/json" aria-describedby="atlas-file-help">
+      <p id="atlas-file-help">Choose an export from the atlas builder. The file stays in your browser.</p>
+      <noscript><p class="notice">Enable JavaScript to open an atlas export.</p></noscript>
+      <p id="atlas-load-status" role="status"></p>
+    </div>
+    <section id="atlas-explorer" aria-label="Explore editions" hidden>
+      <div class="filters atlas-controls">
+        <label>Filter by title <input id="atlas-filter" type="search"></label>
+        <label>Edition <select id="atlas-edition"></select></label>
+        <label id="atlas-layout-control">Projection
+          <select id="atlas-layout"><option value="mds">MDS</option><option value="umap">UMAP</option></select>
+        </label>
+      </div>
+      <p id="atlas-map-status" class="catalog-status" role="status"></p>
+      <div class="atlas-layout">
+        <div id="atlas-map" class="atlas-map" role="group" aria-label="Map of editions"></div>
+        <section id="atlas-profile" class="atlas-profile" aria-labelledby="atlas-title">
+          <h2 id="atlas-title" tabindex="-1"></h2>
+          <p id="atlas-passage-count"></p>
+          <p id="atlas-rights"></p>
+          <p><a id="atlas-source" target="_blank" rel="noopener noreferrer">Open source record</a></p>
+          <h3>Closest editions in the full model</h3>
+          <ol id="atlas-neighbors"></ol>
+          <p class="catalog-status">Nearby points on the map can differ from the full model's nearest editions.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script src="web/atlas.js" defer></script>
+</body>
+</html>

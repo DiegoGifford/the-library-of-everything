@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
-from pipelines.collect_gutenberg import FIELDS, collect, normalize_book, replay_snapshot
+from pipelines.collect_gutenberg import FIELDS, collect, main, normalize_book, replay_snapshot
 
 
 def test_collect_normalizes_metadata_and_preserves_provenance():
@@ -105,3 +105,26 @@ def test_replay_rejects_a_mismatched_source_id(tmp_path):
         writer.writerow(["pg-99", json.dumps({"id": 42, "title": "Book", "languages": ["en"]}), "2025-01-01"])
     with pytest.raises(ValueError, match="source ID"):
         replay_snapshot(snapshot)
+
+
+def test_collector_preserves_existing_output(tmp_path, monkeypatch):
+    output = tmp_path / "catalog.csv"
+    row = normalize_book({"id": 42, "title": "Book"}, "2025-01-01")
+    monkeypatch.setattr("sys.argv", ["collect_gutenberg.py", "--output", str(output)])
+    with patch("pipelines.collect_gutenberg.collect", return_value=[row]) as collect_rows:
+        main()
+        original = output.read_bytes()
+        assert b"pg-42" in original
+        with pytest.raises(SystemExit):
+            main()
+        collect_rows.assert_called_once()
+    assert output.read_bytes() == original
+
+
+def test_failed_csv_write_leaves_no_output(tmp_path, monkeypatch):
+    output = tmp_path / "catalog.csv"
+    monkeypatch.setattr("sys.argv", ["collect_gutenberg.py", "--output", str(output)])
+    with patch("pipelines.collect_gutenberg.collect", return_value=[{"unexpected_field": "value"}]):
+        with pytest.raises(SystemExit, match="Metadata collection failed"):
+            main()
+    assert list(tmp_path.iterdir()) == []

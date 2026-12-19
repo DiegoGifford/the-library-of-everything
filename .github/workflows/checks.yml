@@ -14,7 +14,7 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install -r requirements.txt -c requirements-checks.txt pytest
       - run: python -m pytest -q
-      - run: python -m py_compile app.py catalog.py pipelines/collect_gutenberg.py pipelines/audit_catalog.py pipelines/process_texts.py pipelines/search_texts.py
+      - run: python -m py_compile app.py atlas_view.py review_app.py catalog.py pipelines/collect_gutenberg.py pipelines/audit_catalog.py pipelines/process_texts.py pipelines/audit_corpus.py pipelines/search_texts.py pipelines/evaluate_search.py pipelines/fetch_pilot.py pipelines/semantic_search.py pipelines/review_pool.py pipelines/work_vectors.py pipelines/build_atlas.py pipelines/compare_atlas.py pipelines/build_site.py
       - run: python pipelines/audit_catalog.py data/sample/books.csv
 
   browser:
@@ -25,4 +25,5 @@ jobs:
         with:
           node-version: 20
       - run: node --check web/app.js
+      - run: node --check web/atlas.js
       - run: node --test tests/web_app.test.js

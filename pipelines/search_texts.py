@@ -13,23 +13,33 @@ def term_counts(text):
     return Counter(word[0].casefold() for word in WORD.finditer(text))
 
 
-def rank_passages(corpus, query, limit):
+def iter_passages(corpus):
     if corpus.get("schema_version") != 1:
         raise ValueError("expected a version 1 corpus from process_texts")
-    if limit < 1:
-        raise ValueError("limit must be positive")
-    passages = []
-    frequency = Counter()
     for document in corpus["documents"]:
         for passage in document["passages"]:
             start, end = passage["start"], passage["end"]
             if not 0 <= start < end <= len(document["text"]):
                 raise ValueError(f"invalid passage offsets for {passage['id']}")
-            counts = term_counts(document["text"][start:end])
-            frequency.update(counts.keys())
-            passages.append((document, passage, counts))
+            yield document, passage, document["text"][start:end]
+
+
+def build_search_index(corpus):
+    passages = []
+    frequency = Counter()
+    for document, passage, text in iter_passages(corpus):
+        counts = term_counts(text)
+        frequency.update(counts.keys())
+        passages.append((document, passage, counts))
 
     idf = {term: 1 + log((1 + len(passages)) / (1 + count)) for term, count in frequency.items()}
+    return passages, idf
+
+
+def rank_search_index(index, query, limit):
+    if limit < 1:
+        raise ValueError("limit must be positive")
+    passages, idf = index
     query_vector = {term: count * idf[term] for term, count in term_counts(query).items() if term in idf}
     if not query_vector:
         return []
@@ -52,6 +62,12 @@ def rank_passages(corpus, query, limit):
         })
     results.sort(key=lambda hit: (-hit["cosine"], hit["document_id"], hit["start"]))
     return results[:limit]
+
+
+def rank_passages(corpus, query, limit):
+    if limit < 1:
+        raise ValueError("limit must be positive")
+    return rank_search_index(build_search_index(corpus), query, limit)
 
 
 def main():

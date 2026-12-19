@@ -15,4 +15,4 @@ Include stable IDs, source and metadata-source URLs, retrieval date, and a right
 
 ## Pull requests
 
-Explain the user-visible change, data provenance implications, and checks run. For UI changes, include a screenshot or a short manual verification note when possible. The project license has not yet been selected; do not assume that contribution means permission to redistribute third-party text.
+Explain the user-visible change, data provenance implications, and checks run. For UI changes, include a screenshot or a short manual verification note when possible. Code contributions use the [MIT License](LICENSE). Verify the rights for any third-party material you contribute.

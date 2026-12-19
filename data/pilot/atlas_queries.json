@@ -1,0 +1,35 @@
+{
+  "description": "Draft passage queries for six editions added to the atlas. Relevance judgments are pending reader review.",
+  "queries": [
+    {
+      "id": "douglass-literacy",
+      "query": "Hugh Auld forbids his wife from teaching Frederick Douglass to read",
+      "judgments": {}
+    },
+    {
+      "id": "holmes-league",
+      "query": "The Red-Headed League pays a man to copy the Encyclopaedia Britannica",
+      "judgments": {}
+    },
+    {
+      "id": "dorian-portrait",
+      "query": "Dorian wishes his portrait would age while he stays young",
+      "judgments": {}
+    },
+    {
+      "id": "wallpaper-creeping",
+      "query": "A woman creeps behind the pattern in the yellow wallpaper",
+      "judgments": {}
+    },
+    {
+      "id": "pygmalion-accent",
+      "query": "Higgins says he can pass a flower girl off as a duchess by changing her speech",
+      "judgments": {}
+    },
+    {
+      "id": "carol-marleys-chain",
+      "query": "Marley's ghost tells Scrooge how he forged his chain in life",
+      "judgments": {}
+    }
+  ]
+}

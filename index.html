@@ -4,28 +4,86 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Library of Everything</title>
-  <meta name="description" content="Explore connections between books and ideas.">
-  <style>
-    body{max-width:1100px;margin:3rem auto;padding:0 1rem;font:16px/1.5 system-ui;color:#25251f;background:#f6f1e7}h1{font-family:Georgia,serif}.bar{display:flex;gap:.7rem;flex-wrap:wrap;margin:1.5rem 0}input,select{padding:.7rem;border:1px solid #9b927f;border-radius:.4rem;background:white}table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:.7rem;border-bottom:1px solid #ddd}a{color:#335b48}
-  </style>
+  <meta name="description" content="Browse classic books by subject, author, or publication year, with links to original sources and date evidence.">
+  <link rel="stylesheet" href="web/styles.css?v=3">
 </head>
 <body>
-  <h1>The Library of Everything</h1>
-  <p>Explore hidden connections between books, ideas, and humanity.</p>
-  <div class="bar"><label>Search <input id="query" type="search" placeholder="Title, author, or subject"></label><label>Publication year <select id="year"><option value="">Any year</option></select></label><label>Subject <select id="subject"><option value="">Any subject</option></select></label></div>
-  <p id="status" role="status">Loading catalog…</p>
-  <table><caption>Searchable sample book catalog. Select a row to view its profile.</caption><thead><tr><th scope="col">Title</th><th scope="col">Author</th><th scope="col">Year</th><th scope="col">Subjects</th></tr></thead><tbody id="books"></tbody></table>
-  <section id="profile" aria-live="polite" hidden>
+  <a class="skip-link" href="#catalog">Skip to the catalog</a>
+  <header class="site-header">
+    <div class="wrap masthead">
+      <a href="./" class="wordmark"><span class="book-mark" aria-hidden="true"></span>The Library of Everything</a>
+      <nav aria-label="Main navigation"><a href="#catalog">Catalog</a><a href="atlas.html">Atlas</a><a href="#about">About</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <h1 id="hero-title">A field guide to <em>classic books.</em></h1>
+          <p>Find a familiar title or follow a subject across the collection. Open any book to check its publication history and sources.</p>
+          <a class="hero-action" href="#catalog">Explore the catalog <span aria-hidden="true">↓</span></a>
+        </div>
+        <img class="hero-image" src="web/assets/reading-room.webp" alt="" width="1280" height="853" fetchpriority="high">
+      </div>
+    </section>
+    <section class="wrap collection" id="catalog" aria-labelledby="catalog-title">
+      <div class="collection-heading">
+        <h2 id="catalog-title">Browse the collection</h2>
+        <div id="view-options" class="view-options" role="group" aria-label="Catalog view" hidden>
+          <button id="shelf-view" type="button" aria-controls="shelf" aria-pressed="true">Shelf</button>
+          <button id="table-view" type="button" aria-controls="table-panel" aria-pressed="false">Table</button>
+        </div>
+      </div>
+      <fieldset id="filters" class="filters" disabled aria-label="Filter the collection">
+        <label>Search <input id="query" type="search" placeholder="Title, author, or subject"></label>
+        <label>Publication year <select id="year"><option value="">Any year</option></select></label>
+        <label>Subject <select id="subject"><option value="">Any subject</option></select></label>
+      </fieldset>
+      <div class="catalog-summary">
+        <p id="status" class="catalog-status" role="status">Loading catalog…</p>
+        <button id="clear-filters" class="clear-filters" type="button" hidden>Clear filters</button>
+      </div>
+      <div id="local-preview-help" class="notice" hidden>
+        <p>Run this command from the project folder and leave your terminal open:</p>
+        <pre><code>python3 -m http.server 8000 --bind 127.0.0.1</code></pre>
+        <p><a href="http://127.0.0.1:8000/">Open the local preview</a> or <a href="https://diegogifford.github.io/the-library-of-everything/">view the published library</a>.</p>
+      </div>
+      <noscript><p class="notice">Enable JavaScript to browse and search the catalog.</p></noscript>
+      <ul id="shelf" class="shelf" aria-label="Book results" hidden></ul>
+      <div id="table-panel" class="table-panel" role="region" aria-label="Book results table" tabindex="0" hidden>
+        <table>
+          <caption class="sr-only">Book results. Select a title to view its profile.</caption>
+          <thead><tr><th scope="col">Title</th><th scope="col">Author</th><th scope="col">Year</th><th scope="col">Subjects</th></tr></thead>
+          <tbody id="books"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" id="about">
+    <div class="wrap">
+      <h2>About the library</h2>
+      <p>This opening collection links each book to its source and records the evidence for its first publication year.</p>
+      <p>Reading-room and bookplate illustrations generated with OpenAI ImageGen.</p>
+      <p>Site code is licensed under the <a href="LICENSE">MIT License</a>.</p>
+      <a href="https://github.com/DiegoGifford/the-library-of-everything">View the project on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </footer>
+  <dialog id="profile" aria-labelledby="profile-title">
+    <form method="dialog"><button class="close-profile" type="submit" aria-label="Close book profile" autofocus>×</button></form>
     <h2 id="profile-title"></h2>
-    <p id="profile-meta"></p>
-    <a id="profile-year-source" target="_blank" rel="noopener noreferrer" hidden>First publication evidence</a>
+    <p id="profile-meta" class="profile-meta"></p>
     <p id="profile-subjects"></p>
     <p id="profile-author-dates"></p>
-    <p>Rights: <span id="profile-rights"></span></p>
-    <p>Source: <span id="profile-source-name"></span></p>
-    <p id="profile-source-note" hidden></p>
-    <a id="profile-source" target="_blank" rel="noopener noreferrer">Open source record</a>
-  </section>
+    <div class="profile-provenance">
+      <p><strong>Rights</strong><br><span id="profile-rights"></span></p>
+      <p><strong>Source</strong><br><span id="profile-source-name"></span></p>
+      <p id="profile-source-note" hidden></p>
+    </div>
+    <div class="profile-links">
+      <a id="profile-source" target="_blank" rel="noopener noreferrer">Open source record</a>
+      <a id="profile-year-source" target="_blank" rel="noopener noreferrer" hidden>First publication evidence</a>
+    </div>
+  </dialog>
   <script src="web/app.js" defer></script>
 </body>
 </html>
